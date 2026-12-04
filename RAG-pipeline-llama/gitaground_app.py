@@ -155,7 +155,7 @@ def passage_block(k, i, top, uid=""):
 def ask():
     st.text_area("Paste a shloka (any script), an explanation, or ask a question, "
                  "or type a verse number such as 2.47", height=100, key="query")
-    mode = st.radio("Summary", ["Extractive (no AI)", "AI summary (GPT-4o-mini)"], horizontal=True)
+    mode = st.radio("Summary", ["Extractive (no AI)", "AI summary (GPT-5-mini)"], horizontal=True)
     if st.button("Submit", type="primary"):
         st.session_state["submitted"] = st.session_state.get("query", "").strip()
 

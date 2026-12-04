@@ -260,6 +260,6 @@ class GitaGround:
                   "[1]..[5]. Do not add any verse, fact or interpretation that is not in the "
                   f"passages. If they do not answer the question, reply exactly: \"{ABSTAIN}\"\n\n"
                   f"Question: {text}\n\nPassages:\n{ctx}")
-        r = OpenAI().chat.completions.create(model="gpt-4o-mini", temperature=0,
+        r = OpenAI().chat.completions.create(model="gpt-5-mini",
                                              messages=[{"role": "user", "content": prompt}])
         return r.choices[0].message.content
