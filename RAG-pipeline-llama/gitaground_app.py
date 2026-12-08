@@ -22,7 +22,7 @@ st.set_page_config(page_title="GitaGround", layout="wide")
 
 @st.cache_resource
 def load():
-    g = GitaGround("all")
+    g = GitaGround("gold")          # expert gold labels (scripts/step5_index_gold.py); "all" = 3L + Sol index
     meta = load_lecture_meta()
     seg_lectures = {}
     for s in g.segments:

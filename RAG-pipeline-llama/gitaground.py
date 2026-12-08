@@ -203,7 +203,7 @@ class GitaGround:
                             note=f"{first} is not discussed in any indexed lecture "
                                  f"({len(self.by_verse)} of 72 verses are covered so far).")
             if how == "verse number":           # the input has no content to match on
-                ks = sorted(self.by_verse[first], key=lambda k: -self.pp[k])[:K]
+                ks = self.spread(first)
                 return dict(ranked=ranked, verse=first, passages=ks, note="",
                             query_for_summary=self.translations[first][0])
         ks, top = self.retrieve(text)
@@ -211,6 +211,26 @@ class GitaGround:
             f"{first} (best match) is not discussed in any indexed lecture; the passages "
             f"below are for {top}, the closest verse that is.")
         return dict(ranked=ranked, verse=top, passages=ks, note=note, query_for_summary=text)
+
+    def spread(self, ref):
+        """K passages of ref for a verse-number query, spread over lectures: segments on ref,
+        longest first (effective dwell); one passage per lecture first (the segment's most probable
+        passage, spoken order on ties), then further passages from the same segments in turn."""
+        segs = sorted((s for s in self.segments if s["primary_verse"] == ref),
+                      key=lambda s: (-float(s["effective_dwell"]), s["video_file"], s["segment_id"]))
+        rows = {s["segment_id"]: sorted((k for k in self.by_verse[ref]
+                                         if self.index[k]["segment_id"] == s["segment_id"]),
+                                        key=lambda k: -self.pp[k]) for s in segs}
+        out, seen = [], set()
+        for s in segs:                          # round 1: one per lecture
+            if s["video_file"] not in seen and rows[s["segment_id"]]:
+                out.append(rows[s["segment_id"]].pop(0))
+                seen.add(s["video_file"])
+        while len(out) < K and any(rows.values()):   # then the rest, deepest segments first
+            for s in segs:
+                if rows[s["segment_id"]] and len(out) < K:
+                    out.append(rows[s["segment_id"]].pop(0))
+        return out[:K]
 
     # ---- levels ---------------------------------------------------------------
     def related(self, ref):
